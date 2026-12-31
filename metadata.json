@@ -1,0 +1,6 @@
+{
+  "name": "Jyoti Sparks",
+  "description": "Fun learning game arena and tuition hub with interactive math, science, vocabulary, brain puzzles, tuition batch schedule, and homework tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
