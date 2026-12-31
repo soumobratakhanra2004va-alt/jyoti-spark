@@ -522,13 +522,47 @@ fun EditProfileDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = grade,
-                    onValueChange = { grade = it },
-                    label = { Text("Class / Grade (e.g. Class 8)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                Text(
+                    text = "Select Class (1 to 8):",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = NeonAmber
                 )
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items((1..8).toList()) { num ->
+                        val label = "Class $num"
+                        val isSelected = grade.equals(label, ignoreCase = true)
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) NeonAmber else CardDarkElevated,
+                            modifier = Modifier
+                                .height(48.dp)
+                                .border(
+                                    1.2.dp,
+                                    if (isSelected) NeonAmber else Color(0xFF273859),
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { grade = label }
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 14.dp)
+                            ) {
+                                Text(
+                                    text = label,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 13.sp,
+                                    color = if (isSelected) Color(0xFF141005) else Color.White
+                                )
+                            }
+                        }
+                    }
+                }
 
                 Text(
                     text = "Select Avatar Mascot:",

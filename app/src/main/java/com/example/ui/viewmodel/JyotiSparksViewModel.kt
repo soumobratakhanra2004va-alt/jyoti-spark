@@ -158,6 +158,28 @@ class JyotiSparksViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             repository.ensureProfileExists()
         }
+        viewModelScope.launch {
+            repository.studentProfile.collect { profile ->
+                val parsed = parseClassNumber(profile?.grade)
+                if (parsed != null && !_hasUserPickedClass) {
+                    _selectedClass.value = parsed
+                    val tier = when (parsed) {
+                        in 1..3 -> GradeTier.JUNIOR
+                        in 4..5 -> GradeTier.MIDDLE
+                        else -> GradeTier.SENIOR
+                    }
+                    selectBrainPuzzleTier(tier)
+                }
+            }
+        }
+    }
+
+    private var _hasUserPickedClass = false
+
+    private fun parseClassNumber(gradeText: String?): Int? {
+        if (gradeText.isNullOrBlank()) return null
+        val digits = gradeText.filter { it.isDigit() }.toIntOrNull() ?: return null
+        return digits.coerceIn(1, 8)
     }
 
     // Active Screen & Navigation
@@ -195,6 +217,16 @@ class JyotiSparksViewModel(application: Application) : AndroidViewModel(applicat
 
     // Profile Actions
     fun updateProfile(name: String, grade: String, avatar: String) {
+        parseClassNumber(grade)?.let { cls ->
+            _hasUserPickedClass = true
+            _selectedClass.value = cls
+            val tier = when (cls) {
+                in 1..3 -> GradeTier.JUNIOR
+                in 4..5 -> GradeTier.MIDDLE
+                else -> GradeTier.SENIOR
+            }
+            selectBrainPuzzleTier(tier)
+        }
         viewModelScope.launch {
             val current = studentProfile.value ?: StudentProfile()
             repository.updateStudentProfile(
@@ -280,6 +312,7 @@ class JyotiSparksViewModel(application: Application) : AndroidViewModel(applicat
 
     fun selectClass(classNumber: Int) {
         val clamped = classNumber.coerceIn(1, 8)
+        _hasUserPickedClass = true
         _selectedClass.value = clamped
         val tier = when (clamped) {
             in 1..3 -> GradeTier.JUNIOR
@@ -406,7 +439,13 @@ class JyotiSparksViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     private fun generateNextMathQuestion() {
-        val op = Random.nextInt(4)
+        val studentClass = _selectedClass.value
+        val opCount = when (studentClass) {
+            in 1..2 -> 2 // +, -
+            in 3..4 -> 3 // +, -, ×
+            else -> 4    // +, -, ×, ÷ / squares
+        }
+        val op = Random.nextInt(opCount)
         val a: Int
         val b: Int
         val prompt: String
@@ -414,36 +453,51 @@ class JyotiSparksViewModel(application: Application) : AndroidViewModel(applicat
         val expl: String
 
         when (op) {
-            0 -> { // Addition
-                a = Random.nextInt(12, 99)
-                b = Random.nextInt(12, 99)
+            0 -> { // Addition scaled by Class 1–8
+                val maxAdd = when (studentClass) {
+                    1 -> 12
+                    2 -> 25
+                    3 -> 45
+                    in 4..5 -> 75
+                    else -> 120
+                }
+                a = Random.nextInt(2, maxAdd)
+                b = Random.nextInt(2, maxAdd)
                 prompt = "$a + $b"
                 answer = a + b
                 expl = "$a + $b = $answer"
             }
-            1 -> { // Subtraction
-                a = Random.nextInt(40, 150)
-                b = Random.nextInt(10, a)
+            1 -> { // Subtraction scaled by Class 1–8
+                val maxSub = when (studentClass) {
+                    1 -> 15
+                    2 -> 30
+                    3 -> 60
+                    in 4..5 -> 95
+                    else -> 150
+                }
+                a = Random.nextInt(maxOf(6, maxSub / 3), maxSub)
+                b = Random.nextInt(2, a)
                 prompt = "$a - $b"
                 answer = a - b
                 expl = "$a - $b = $answer"
             }
-            2 -> { // Multiplication
-                a = Random.nextInt(4, 16)
-                b = Random.nextInt(4, 15)
+            2 -> { // Multiplication scaled by Class 3–8
+                val maxFactor = if (studentClass <= 4) 10 else if (studentClass <= 6) 13 else 16
+                a = Random.nextInt(2, maxFactor)
+                b = Random.nextInt(2, maxFactor)
                 prompt = "$a × $b"
                 answer = a * b
                 expl = "$a × $b = $answer"
             }
-            else -> { // Division or square
-                if (Random.nextBoolean()) {
-                    val divisor = Random.nextInt(3, 12)
-                    answer = Random.nextInt(3, 15)
+            else -> { // Division or squares for Class 5–8
+                if (studentClass <= 6 || Random.nextBoolean()) {
+                    val divisor = Random.nextInt(3, if (studentClass <= 6) 10 else 12)
+                    answer = Random.nextInt(3, if (studentClass <= 6) 12 else 16)
                     val dividend = divisor * answer
                     prompt = "$dividend ÷ $divisor"
                     expl = "$dividend ÷ $divisor = $answer"
                 } else {
-                    val base = Random.nextInt(4, 15)
+                    val base = Random.nextInt(4, if (studentClass == 7) 12 else 16)
                     prompt = "$base²"
                     answer = base * base
                     expl = "$base squared is $answer"

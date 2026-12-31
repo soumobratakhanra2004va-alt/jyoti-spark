@@ -186,19 +186,18 @@ fun JyotiSparksTopBar(
                 }
             }
         )
-        // Subtle warm sunset hairline divider
+        // Signature reference gradient accent strip (pink -> violet -> electric cyan)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(1.5.dp)
+                .height(3.dp)
                 .background(
                     Brush.horizontalGradient(
                         listOf(
-                            Color.Transparent,
-                            FlameGold.copy(alpha = 0.55f),
-                            NeonPink.copy(alpha = 0.5f),
-                            StarLightBlue.copy(alpha = 0.5f),
-                            Color.Transparent
+                            NeonPink,
+                            NeonPurple,
+                            StarSkyBlue,
+                            NeonCyan
                         )
                     )
                 )
@@ -267,10 +266,10 @@ fun JyotiSparksBottomNav(
                 .background(
                     Brush.horizontalGradient(
                         listOf(
-                            FlameGold.copy(alpha = 0.45f),
-                            FlameOrange.copy(alpha = 0.45f),
-                            NeonPink.copy(alpha = 0.45f),
-                            StarLightBlue.copy(alpha = 0.45f)
+                            NeonPink.copy(alpha = 0.7f),
+                            NeonPurple.copy(alpha = 0.7f),
+                            StarSkyBlue.copy(alpha = 0.7f),
+                            NeonCyan.copy(alpha = 0.7f)
                         )
                     )
                 )

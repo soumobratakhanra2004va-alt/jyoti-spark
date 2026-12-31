@@ -283,7 +283,7 @@ fun GoogleBusinessReviewCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF28182C),
+                        color = Color(0xFF0F2038),
                         border = androidx.compose.foundation.BorderStroke(1.dp, GoogleMapsBlue.copy(alpha = 0.5f))
                     ) {
                         Row(
@@ -396,7 +396,7 @@ fun GoogleBusinessReviewCard(
             // Interactive 5-Star Rating Preview Bar
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF29182D),
+                color = Color(0xFF0F1D34),
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(1.dp, DarkBorderColor, RoundedCornerShape(14.dp))
@@ -779,7 +779,7 @@ fun TutorQueryDirectCard(
             )
             .testTag("tutor_query_card"),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF331F36))
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF101C33))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -914,7 +914,7 @@ fun TutorQueryDirectCard(
                 instantAnswer?.let { answer ->
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF26162A),
+                        color = Color(0xFF0C1A30),
                         border = androidx.compose.foundation.BorderStroke(1.dp, NeonCyan.copy(alpha = 0.5f)),
                         modifier = Modifier
                             .fillMaxWidth()
